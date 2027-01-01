@@ -129,6 +129,7 @@ class ApiTest(unittest.TestCase):
         scans = self.client.get("/analytics/recent-scans", headers=carol).json()["scans"]
         self.assertEqual([s["scan_id"] for s in scans], [mine])
         self.assertTrue(scans[0]["timestamp"].endswith("Z"))
+        self.assertTrue(scans[0]["cause"] and scans[0]["prevention"] and scans[0]["sources"])
         others = self.client.get("/analytics/recent-scans", headers=self.bob).json()["scans"]
         self.assertNotIn(mine, [s["scan_id"] for s in others])
 

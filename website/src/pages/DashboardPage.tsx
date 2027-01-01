@@ -175,14 +175,6 @@ export default function DashboardPage() {
         </div>
       </motion.div>
 
-      {/* Model info footer */}
-      {modelInfo && (
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={8}
-          className="mt-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-white/3 border border-white/5 text-sm text-gray-500">
-          <div className="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />
-          Model {modelInfo.version} · {(modelInfo.accuracy_field * 100).toFixed(1)}% field test accuracy · {modelInfo.total_scans} total scans
-        </motion.div>
-      )}
     </div>
   );
 }

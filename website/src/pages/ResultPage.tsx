@@ -45,6 +45,8 @@ export default function ResultPage() {
   const confPct = (confidence * 100).toFixed(1);
   const isHealthy = disease === 'Healthy';
 
+  // Saved scans carry a server path; new scans carry a local preview.
+  const originalSrc = image_uri?.startsWith('/') ? `${API_BASE}${image_uri}` : image_uri;
   const gradcamSrc = gradcam_url?.startsWith('http') ? gradcam_url : gradcam_url ? `${API_BASE}${gradcam_url}` : null;
 
   return (
@@ -65,7 +67,7 @@ export default function ResultPage() {
             {(image_uri || gradcamSrc) && (
               <div className="relative aspect-square bg-dark-800">
                 <img
-                  src={showGradcam && gradcamSrc ? gradcamSrc : image_uri || gradcamSrc || ''}
+                  src={showGradcam && gradcamSrc ? gradcamSrc : originalSrc || gradcamSrc || ''}
                   alt={showGradcam ? 'GradCAM heatmap' : 'Original leaf'}
                   className="w-full h-full object-contain"
                 />

@@ -1,6 +1,8 @@
 import math
 from typing import List
 
+from .advice import ADVICE, get_advice
+
 
 def get_recommendations(disease: str) -> List[str]:
     """Short action list for each disease."""
@@ -51,6 +53,8 @@ def augment_scan_details(scan: dict) -> dict:
     scan["severity"] = scan.get("severity") or "Unknown"
     scan["recommendations"] = get_recommendations(disease)
     scan["image_uri"] = scan.get("image_url")
+    if disease in ADVICE:
+        scan.update(get_advice(disease))    # so saved scans show the same advice as new ones
     return scan
 
 
