@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import api from '../services/api';
 import { useStore } from '../store';
 
@@ -19,6 +20,7 @@ export default function LoginScreen({ navigation }: any) {
     setLoading(true);
     try {
       const res = await api.post('/auth/login', { email, password });
+      await SecureStore.setItemAsync('refresh_token', res.data.refresh_token);
       await setToken(res.data.access_token);
       
       const userRes = await api.get('/auth/me', {

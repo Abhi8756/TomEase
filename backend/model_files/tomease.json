@@ -1,0 +1,19 @@
+{
+  "version": "resnet50-baseline-1",
+  "classes": [
+    "Early_Blight",
+    "Healthy",
+    "Late_Blight",
+    "Leaf_Mold",
+    "Septoria",
+    "TYLCV"
+  ],
+  "temperature": 2.321,
+  "source_checkpoint": "CBAM_False_SUPCON_False_FISHR_False_DVD_False_best_test.pth",
+  "source_sha256": "c73969cfe0f077c14b9fb8c35d0b04a5cad6847e7ed8165641a0fb72a75e9c79",
+  "accuracy_field": 0.8857,
+  "macro_f1_field": 0.8543,
+  "field_test_images": 140,
+  "onnx_sha256": "ae11250d10b7725c4bf1bb4549088b70a2bff91fd63f9d1477e757471246513f",
+  "url": "https://github.com/Abhi8756/TomEase/releases/download/model-resnet50-baseline-1/tomease.onnx"
+}

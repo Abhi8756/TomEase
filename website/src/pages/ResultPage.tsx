@@ -15,7 +15,7 @@ const diseaseColors: Record<string, string> = {
 };
 
 const diseaseInfo: Record<string, { severity: string; cause: string }> = {
-  Healthy: { severity: 'None', cause: 'Plant is in excellent health' },
+  Healthy: { severity: 'None', cause: 'No listed disease detected' },
   Early_Blight: { severity: 'Medium', cause: 'Alternaria solani fungus — warm, humid conditions' },
   Late_Blight: { severity: 'High', cause: 'Phytophthora infestans — cool, wet conditions' },
   Leaf_Mold: { severity: 'Medium', cause: 'Passalora fulva — high humidity greenhouses' },
@@ -80,7 +80,7 @@ export default function ResultPage() {
                 )}
                 {showGradcam && gradcamSrc && (
                   <div className="absolute bottom-3 left-3 px-2 py-1 bg-dark-900/80 rounded-lg text-xs text-primary-400 border border-primary-500/30">
-                    🔥 GradCAM Active — disease region highlighted
+                    🔥 Warm colours show where the model looked
                   </div>
                 )}
               </div>
@@ -109,7 +109,7 @@ export default function ResultPage() {
             {/* Severity + Cause */}
             <div className="grid grid-cols-2 gap-3 mb-4">
               <div className="bg-white/5 rounded-xl p-3">
-                <div className="text-xs text-gray-500 mb-1">Severity</div>
+                <div className="text-xs text-gray-500 mb-1">Severity (rough estimate)</div>
                 <div className="font-bold text-sm" style={{ color }}>{severity || 'Unknown'}</div>
               </div>
               <div className="bg-white/5 rounded-xl p-3">
@@ -205,7 +205,7 @@ export default function ResultPage() {
                 <div className="mt-4 pt-4 border-t border-white/5">
                   <div className="flex items-center gap-2 text-xs text-gray-400">
                     <Sparkles className="w-3.5 h-3.5 text-red-400" />
-                    <span>AI-generated from agricultural research</span>
+                    <span>From extension and research sources</span>
                   </div>
                 </div>
               </div>
@@ -231,9 +231,13 @@ export default function ResultPage() {
               <h3 className="font-bold text-white text-lg">Prevention Tips</h3>
             </div>
             
-            {prevention ? (
+            {prevention && prevention.length > 0 ? (
               <div className="space-y-2">
-                <p className="text-sm text-gray-200 leading-relaxed">{prevention}</p>
+                <ul className="pl-5 space-y-1 text-sm text-gray-200">
+                  {prevention.map((item: string, idx: number) => (
+                    <li key={idx} className="list-disc">{item}</li>
+                  ))}
+                </ul>
                 <div className="mt-4 pt-4 border-t border-white/5">
                   <div className="flex items-center gap-2 text-xs text-gray-400">
                     <Sparkles className="w-3.5 h-3.5 text-green-400" />
@@ -338,7 +342,7 @@ export default function ResultPage() {
             </div>
             
             <p className="text-xs text-gray-400 mb-4">
-              This diagnosis is grounded in the following agricultural research sources:
+              The advice on this page is based on these sources (they do not confirm the diagnosis):
             </p>
             
             <div className="space-y-2">
@@ -360,7 +364,7 @@ export default function ResultPage() {
             {latestResult.confidence_note && (
               <div className="mt-4 pt-4 border-t border-white/5">
                 <div className="text-xs text-gray-400">
-                  <span className="font-semibold text-amber-300">Evidence Quality:</span> {latestResult.confidence_note}
+                  {latestResult.confidence_note}
                 </div>
               </div>
             )}

@@ -1,44 +1,23 @@
-# ═══════════════════════════════════════════════════════════════════════════
-# Backend Only: Python FastAPI with ML models
-# Frontend (website) is served separately on ICE Cloud
-# ═══════════════════════════════════════════════════════════════════════════
-FROM python:3.11-slim
+# TomEase API. Small enough for a 512 MB server; runs on any Docker host.
+FROM python:3.12-slim
 
-ENV DEBIAN_FRONTEND=noninteractive \
-    PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
-
-# Install system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libpq-dev \
-    libsm6 \
-    libxext6 \
-    libxrender-dev \
-    curl \
-    git \
-    && rm -rf /var/lib/apt/lists/*
+ENV PYTHONUNBUFFERED=1 \
+    OMP_NUM_THREADS=1 \
+    MALLOC_ARENA_MAX=1 \
+    MALLOC_TRIM_THRESHOLD_=131072
 
 WORKDIR /app
 
-# Copy ML model — explicitly include it (not excluded by .dockerignore in backend context)
-COPY CBAM_False_SUPCON_False_FISHR_False_DVD_False_best_test.pth ./
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Install Python dependencies (before source code for layer caching)
-COPY backend/requirements.txt ./backend/requirements.txt
-RUN pip install --upgrade pip && \
-    pip install --no-cache-dir -r backend/requirements.txt
+COPY backend/app ./app
+COPY backend/model_files ./model_files
+COPY backend/fetch_model.py .
+RUN python fetch_model.py && python -m compileall -q app
 
-# Copy backend source code
-COPY backend/ ./backend/
-
-# Create runtime directories (will be overridden by volumes in production)
-RUN mkdir -p /app/storage/gradcams /app/storage/models /app/uploads /app/datasets /app/logs
+RUN useradd --create-home tomease && chown -R tomease /app
+USER tomease
 
 EXPOSE 8000
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=60s \
-    CMD curl -f http://localhost:8000/health || exit 1
-
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

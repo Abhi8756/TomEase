@@ -1,0 +1,21 @@
+# Render Blueprint. Secrets are typed into the Render dashboard, never stored here.
+services:
+  - type: web
+    name: tomease
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL          # Neon connection string
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: AGROMONITORING_API_KEY # optional: live satellite images
+        sync: false

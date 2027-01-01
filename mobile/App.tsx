@@ -81,9 +81,10 @@ export default function App() {
           });
           setUser(userRes.data);
         }
-      } catch (e) {
-        console.error('Auth init error', e);
-        await setToken(null);
+      } catch (e: any) {
+        // A 401 is handled by the API client, which signs out. Anything else
+        // (no signal, server waking up) should not throw away the session.
+        console.warn('Could not load profile', e?.message);
       } finally {
         setIsReady(true);
       }

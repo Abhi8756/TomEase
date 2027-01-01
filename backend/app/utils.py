@@ -1,74 +1,65 @@
 import math
 from typing import List
 
+
 def get_recommendations(disease: str) -> List[str]:
-    """Get treatment recommendations for each disease"""
+    """Short action list for each disease."""
     recommendations = {
         "Healthy": [
             "No treatment needed",
-            "Continue regular care and monitoring",
-            "Maintain proper watering and fertilization"
+            "Keep checking your plants every week",
+            "Maintain proper watering and fertilisation",
         ],
         "Early_Blight": [
-            "Apply chlorothalonil or copper-based fungicide",
             "Remove and destroy infected leaves",
+            "Apply a protectant fungicide such as chlorothalonil or copper",
             "Improve air circulation around plants",
-            "Avoid overhead watering"
+            "Avoid overhead watering",
         ],
         "Late_Blight": [
-            "Apply fungicide immediately (mancozeb or chlorothalonil)",
-            "Remove all infected plant parts",
-            "Increase spacing between plants",
-            "Monitor weather - disease spreads in cool, wet conditions"
+            "Act immediately: this disease spreads very fast",
+            "Remove and destroy infected plants",
+            "Apply a protectant fungicide to healthy plants",
+            "Tell your local extension officer and nearby growers",
         ],
         "Leaf_Mold": [
             "Reduce humidity around plants",
-            "Apply fungicide (chlorothalonil)",
-            "Improve greenhouse ventilation",
-            "Remove infected leaves"
+            "Improve ventilation",
+            "Remove infected leaves",
+            "Apply a fungicide labelled for leaf mold",
         ],
         "Septoria": [
-            "Apply copper-based fungicide",
-            "Remove bottom leaves touching soil",
-            "Mulch around plants to prevent soil splash",
-            "Rotate crops annually"
+            "Pick off spotted lower leaves",
+            "Apply a protectant fungicide such as chlorothalonil or copper",
+            "Mulch to stop soil splashing onto leaves",
+            "Rotate crops",
         ],
         "TYLCV": [
-            "No cure - remove infected plants immediately",
-            "Control whitefly population (insecticide)",
+            "No cure: remove infected plants",
+            "Control whiteflies",
             "Use reflective mulch to repel whiteflies",
-            "Plant resistant varieties in future"
-        ]
+            "Plant tolerant varieties next season",
+        ],
     }
-    
-    return recommendations.get(disease, ["Consult agricultural expert for treatment"])
+    return recommendations.get(disease, ["Consult an agricultural expert"])
+
 
 def augment_scan_details(scan: dict) -> dict:
-    """Add computed details like severity and recommendations to a scan"""
-    disease = scan.get('disease', 'Healthy')
-    scan['gradcam_url'] = f"/storage/gradcams/{scan['scan_id']}.png"
-    scan['severity'] = "High" if disease in ["Late_Blight", "TYLCV"] else ("Moderate" if disease != "Healthy" else "None")
-    scan['recommendations'] = get_recommendations(disease)
-    # Ensure image_uri is available for frontend compatibility
-    scan['image_uri'] = scan.get('image_url')
+    """Add the fields the clients expect to a stored scan."""
+    disease = scan.get("disease") or "Healthy"
+    scan["gradcam_url"] = f"/storage/gradcams/{scan['scan_id']}.jpg"
+    scan["severity"] = scan.get("severity") or "Unknown"
+    scan["recommendations"] = get_recommendations(disease)
+    scan["image_uri"] = scan.get("image_url")
     return scan
 
+
 def calculate_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Calculate distance in km between two GPS coordinates using Haversine formula"""
+    """Distance in km between two GPS coordinates (Haversine formula)."""
     if None in (lat1, lon1, lat2, lon2):
-        return float('inf')
-        
-    R = 6371.0 # Earth radius in kilometers
+        return float("inf")
 
-    lat1_rad = math.radians(lat1)
-    lon1_rad = math.radians(lon1)
-    lat2_rad = math.radians(lat2)
-    lon2_rad = math.radians(lon2)
-
-    dlon = lon2_rad - lon1_rad
-    dlat = lat2_rad - lat1_rad
-
-    a = math.sin(dlat / 2)**2 + math.cos(lat1_rad) * math.cos(lat2_rad) * math.sin(dlon / 2)**2
-    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-    return R * c
+    radius = 6371.0
+    lat1, lon1, lat2, lon2 = map(math.radians, (lat1, lon1, lat2, lon2))
+    a = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    return 2 * radius * math.atan2(math.sqrt(a), math.sqrt(1 - a))
