@@ -73,3 +73,6 @@ storage/models/
 # Test
 test_images/
 debug/
+
+# Research workspace: its own repository, with very large datasets
+CdacPathogen/

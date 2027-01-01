@@ -56,7 +56,7 @@
 ### Root Cause
 The Groq API key in `.env` is invalid, expired, or revoked:
 ```
-GROQ_API_KEY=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
+
 ```
 
 ### What Happens Now

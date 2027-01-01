@@ -103,7 +103,7 @@ export default function PlotDetailsPage() {
       dayjs(s.timestamp).format('MMM D, YYYY h:mm A'),
       s.disease.replace(/_/g, ' '),
       `${(s.confidence * 100).toFixed(1)}%`,
-      s.severity || 'Moderate'
+      s.severity || 'Unknown'
     ]);
 
     autoTable(doc, {

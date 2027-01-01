@@ -33,7 +33,7 @@ export default function ResultScreen({ route, navigation }: any) {
           resizeMode="contain"
         />
         <Text style={styles.imageHint}>
-          {showGradcam ? '🔥 Red areas show detected disease' : '📷 Original leaf image'}
+          {showGradcam ? '🔥 Warm colours show where the model looked' : '📷 Original leaf image'}
         </Text>
       </View>
 
@@ -61,7 +61,7 @@ export default function ResultScreen({ route, navigation }: any) {
         </Text>
 
         {result.severity && (
-          <Text style={styles.severity}>Severity: {result.severity}</Text>
+          <Text style={styles.severity}>Severity (rough estimate): {result.severity}</Text>
         )}
       </View>
 

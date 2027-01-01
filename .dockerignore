@@ -78,3 +78,15 @@ mobile/.expo/
 *.pkl
 *.h5
 *.onnx
+
+# Large local folders that must never enter an image
+CdacPathogen/
+**/.venv/
+**/venv/
+**/node_modules/
+**/.env
+*.pth
+*.db
+
+# The one model file the API needs
+!backend/model_files/tomease.onnx

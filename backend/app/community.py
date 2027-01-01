@@ -17,7 +17,7 @@ class CreateCommentRequest(BaseModel):
 @router.get("/posts")
 async def get_posts(limit: int = 50, current_user: dict = Depends(get_current_user)):
     """Get global community posts"""
-    return await db.get_community_posts(current_user["id"], limit)
+    return await db.get_community_posts(current_user["id"], max(1, min(limit, 100)))
 
 @router.post("/posts")
 async def create_post(req: CreatePostRequest, current_user: dict = Depends(get_current_user)):
@@ -25,6 +25,9 @@ async def create_post(req: CreatePostRequest, current_user: dict = Depends(get_c
     if not req.title.strip() or not req.content.strip():
         raise HTTPException(400, "Title and content cannot be empty")
         
+    if req.scan_id and not await db.owns_scan(req.scan_id, current_user["id"]):
+        raise HTTPException(404, "Scan not found")
+
     post_id = await db.create_community_post(
         user_id=current_user["id"],
         title=req.title.strip(),
@@ -42,7 +45,7 @@ async def toggle_upvote(post_id: int, current_user: dict = Depends(get_current_u
     return result
 
 @router.get("/posts/{post_id}/comments")
-async def get_comments(post_id: int):
+async def get_comments(post_id: int, current_user: dict = Depends(get_current_user)):
     """Get comments for a post"""
     return await db.get_post_comments(post_id)
 

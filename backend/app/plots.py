@@ -97,13 +97,13 @@ async def get_plot_ndvi(plot_id: str, current_user: dict = Depends(get_current_u
         try:
             async with httpx.AsyncClient() as client:
                 # 1. Check if polygon already exists
-                polys_res = await client.get(f"http://api.agromonitoring.com/agro/1.0/polygons?appid={api_key}")
+                polys_res = await client.get(f"https://api.agromonitoring.com/agro/1.0/polygons?appid={api_key}")
                 polys = polys_res.json() if polys_res.status_code == 200 else []
                 poly_id = next((p.get("id") for p in polys if p.get("name") == f"Plot_{plot_id}"), None)
                 
                 # 2. Create if not found
                 if not poly_id:
-                    create_res = await client.post(f"http://api.agromonitoring.com/agro/1.0/polygons?appid={api_key}", json={
+                    create_res = await client.post(f"https://api.agromonitoring.com/agro/1.0/polygons?appid={api_key}", json={
                         "name": f"Plot_{plot_id}",
                         "geo_json": generate_polygon(plot["latitude"], plot["longitude"])
                     })
@@ -114,7 +114,7 @@ async def get_plot_ndvi(plot_id: str, current_user: dict = Depends(get_current_u
                 if poly_id:
                     end_time = int(time.time())
                     start_time = end_time - (30 * 24 * 60 * 60) # last 30 days
-                    img_res = await client.get(f"http://api.agromonitoring.com/agro/1.0/image/search?start={start_time}&end={end_time}&polyid={poly_id}&appid={api_key}")
+                    img_res = await client.get(f"https://api.agromonitoring.com/agro/1.0/image/search?start={start_time}&end={end_time}&polyid={poly_id}&appid={api_key}")
                     images = img_res.json() if img_res.status_code == 200 else []
                     
                     if images and isinstance(images, list) and len(images) > 0:
@@ -134,7 +134,7 @@ async def get_plot_ndvi(plot_id: str, current_user: dict = Depends(get_current_u
         "status": "success",
         "mocked": True,
         "image_url": "https://agromonitoring.com/assets/img/index/agrom_main.png", # Placeholder NDVI map
-        "description": "Satellite NDVI map generated. Dark green indicates dense, healthy vegetation. Lighter areas may indicate stress."
+        "description": "Demo picture only. This is not your field: live satellite data is not available."
     }
 
 @router.get("/{plot_id}/members")

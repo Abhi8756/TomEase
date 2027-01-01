@@ -8,12 +8,12 @@ const fadeUp: any = {
 };
 
 const features = [
-  { icon: Camera, title: 'Snap & Detect', desc: 'Upload any tomato leaf photo. AI identifies disease in under 2 seconds with 90%+ field accuracy.', color: 'text-primary-400' },
+  { icon: Camera, title: 'Snap & Detect', desc: 'Upload any tomato leaf photo. The model checks it for five common diseases in seconds.', color: 'text-primary-400' },
   { icon: Brain, title: 'GradCAM Heatmap', desc: 'See exactly where on the leaf the AI detected disease. No black box — full transparency.', color: 'text-blue-400' },
   { icon: Zap, title: 'Instant Diagnosis', desc: 'Early Blight, Late Blight, Leaf Mold, Septoria, TYLCV — detected and treated before spreading.', color: 'text-amber-400' },
   { icon: Shield, title: 'Treatment Guide', desc: 'Specific, actionable treatment recommendations per disease. No guesswork, no wasted money.', color: 'text-purple-400' },
   { icon: BarChart3, title: 'Scan History', desc: 'Track every scan. Filter by disease, date, severity. See patterns before they become problems.', color: 'text-rose-400' },
-  { icon: Sparkles, title: 'Field Accuracy 90.2%', desc: 'Validated on real field photos — not just clean lab images. Trained with ResNet50 + SupCon.', color: 'text-cyan-400' },
+  { icon: Sparkles, title: 'Tested on field photos', desc: '88.6% accuracy on 140 field test photos the model had not seen. It can be wrong, so check with a local expert.', color: 'text-cyan-400' },
 ];
 
 const diseases = [
@@ -55,7 +55,7 @@ export default function LandingPage() {
             <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-500/10 
                            border border-primary-500/30 text-primary-400 text-sm font-medium mb-8">
               <Sparkles className="w-4 h-4" />
-              90.2% Field Accuracy · Powered by ResNet50 + SupCon
+              88.6% on unseen field test photos · ResNet50
             </span>
           </motion.div>
 
@@ -91,9 +91,9 @@ export default function LandingPage() {
           <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={4}
             className="flex flex-wrap justify-center gap-8 mt-16">
             {[
-              { value: '90.2%', label: 'Field Accuracy' },
-              { value: '< 2s', label: 'Detection Speed' },
-              { value: '6', label: 'Disease Classes' },
+              { value: '88.6%', label: 'Field test accuracy' },
+              { value: '5', label: 'Diseases detected' },
+              { value: '6', label: 'Result classes' },
               { value: '100%', label: 'Free to Use' },
             ].map(({ value, label }) => (
               <div key={label} className="text-center">
@@ -208,7 +208,7 @@ export default function LandingPage() {
             <span className="text-gray-500 text-sm">TomEase © 2026 · AI Tomato Disease Detection</span>
           </div>
           <div className="flex items-center gap-6 text-gray-500 text-sm">
-            <span>Built with ResNet50 + SupCon</span>
+            <span>Built with ResNet50</span>
           </div>
         </div>
       </footer>

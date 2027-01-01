@@ -76,7 +76,7 @@ export default function DashboardPage() {
           { label: 'Total Scans', value: modelInfo?.total_scans ?? recentScans.length, icon: Scan, color: 'text-primary-400', bg: 'bg-primary-500/10', border: 'border-primary-500/20' },
           { label: 'Healthy Leaves', value: healthyCount, icon: CheckCircle, color: 'text-green-400', bg: 'bg-green-500/10', border: 'border-green-500/20' },
           { label: 'Diseased Leaves', value: diseasedCount, icon: AlertTriangle, color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20' },
-          { label: 'Model Accuracy', value: modelInfo ? `${(modelInfo.accuracy_field * 100).toFixed(1)}%` : '90.2%', icon: TrendingUp, color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/20' },
+          { label: 'Field test accuracy', value: modelInfo?.accuracy_field ? `${(modelInfo.accuracy_field * 100).toFixed(1)}%` : '—', icon: TrendingUp, color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/20' },
         ].map(({ label, value, icon: Icon, color, bg, border }, i) => (
           <motion.div key={label} initial="hidden" animate="visible" variants={fadeUp} custom={i + 1}
             className={`glass p-5 border ${border}`}>
@@ -180,7 +180,7 @@ export default function DashboardPage() {
         <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={8}
           className="mt-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-white/3 border border-white/5 text-sm text-gray-500">
           <div className="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />
-          Model {modelInfo.version} · {modelInfo.accuracy_field * 100}% field accuracy · {modelInfo.total_scans} total scans
+          Model {modelInfo.version} · {(modelInfo.accuracy_field * 100).toFixed(1)}% field test accuracy · {modelInfo.total_scans} total scans
         </motion.div>
       )}
     </div>

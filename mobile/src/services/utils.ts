@@ -1,15 +1,10 @@
 import { API_URL } from './api';
 
-/**
- * Converts a relative storage path like `/storage/gradcams/xyz.png`
- * to the full production URL: `https://tomease.icecloud.in/api/storage/gradcams/xyz.png`
- */
+/** Turns a relative storage path like `/storage/gradcams/xyz.jpg` into a full URL. */
 export function getImageUrl(url: string | null | undefined): string {
   if (!url) return '';
   if (url.startsWith('http')) return url;
-  // Strip /api suffix from API_URL if present, storage is served at base URL
-  const base = API_URL;
-  return `${base}${url}`;
+  return `${API_URL}${url}`;
 }
 
 export function getDiseaseColor(disease: string): string {

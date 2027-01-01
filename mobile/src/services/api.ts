@@ -2,16 +2,13 @@ import axios from 'axios';
 import { useStore } from '../store';
 import * as SecureStore from 'expo-secure-store';
 
-// Development: Local backend - replace with your machine IP for mobile device
-// For emulator/device: use your machine's IP
-// For web: use localhost
-export const API_URL = process.env.NODE_ENV === 'web' 
-  ? 'http://localhost:8000'
-  : 'http://10.50.119.183:8000';
+// Production by default. For local development set EXPO_PUBLIC_API_URL to
+// http://<your computer's IP>:8000 before starting Expo.
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://tomease.onrender.com';
 
 const api = axios.create({
   baseURL: API_URL,
-  timeout: 30000,
+  timeout: 60000, // free hosting can be slow to answer after a restart
 });
 
 // Add token to requests
@@ -23,13 +20,31 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
-// Handle token expiration/refresh (simplified)
+// When the access token expires, use the refresh token once; otherwise sign out.
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.response?.status === 401) {
-      useStore.getState().logout();
+    const request = error.config;
+    const isAuthCall = /\/auth\/(login|register)/.test(request?.url ?? '');
+    if (error.response?.status !== 401 || isAuthCall) {
+      return Promise.reject(error);
     }
+
+    const refreshToken = await SecureStore.getItemAsync('refresh_token');
+    if (refreshToken && !request.retried) {
+      try {
+        const { data } = await axios.post(`${API_URL}/auth/refresh`, { refresh_token: refreshToken });
+        await SecureStore.setItemAsync('access_token', data.access_token);
+        await SecureStore.setItemAsync('refresh_token', data.refresh_token);
+        request.retried = true;
+        request.headers.Authorization = `Bearer ${data.access_token}`;
+        return api.request(request);
+      } catch (refreshError: any) {
+        // No network: keep the session and let the user try again.
+        if (!refreshError.response) return Promise.reject(error);
+      }
+    }
+    await useStore.getState().logout();
     return Promise.reject(error);
   }
 );

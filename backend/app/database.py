@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, String, Float, DateTime, Integer, Boolean, Text
+from sqlalchemy import create_engine, func, inspect, text, Column, String, Float, DateTime, Integer, Boolean, Text, LargeBinary
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from datetime import datetime
@@ -24,7 +24,16 @@ class Prediction(Base):
     timestamp = Column(DateTime, default=datetime.utcnow)
     user_feedback = Column(String(20), nullable=True)  # correct/incorrect
     plot_id = Column(String(36), nullable=True, index=True)
-    
+    severity = Column(String(20), nullable=True)
+
+class StoredFile(Base):
+    """Scan photos and heatmaps (free hosts have no persistent disk)"""
+    __tablename__ = 'stored_files'
+
+    key = Column(String(100), primary_key=True)
+    content = Column(LargeBinary, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
 class Plot(Base):
     """Store field/plot information for users"""
     __tablename__ = 'plots'
@@ -130,7 +139,7 @@ class Database:
         # - If no DATABASE_URL provided -> use local SQLite (developer convenience).
         # - If DATABASE_URL is provided but driver is missing -> raise so deployment fails fast.
         try:
-            self.engine = create_engine(database_url)
+            self.engine = create_engine(database_url, pool_pre_ping=True, pool_recycle=300)
         except ModuleNotFoundError as e:
             if not os.getenv("DATABASE_URL"):
                 # Local dev: no DATABASE_URL set, fall back to SQLite
@@ -145,10 +154,28 @@ class Database:
         
         # Create tables
         Base.metadata.create_all(self.engine)
+        self._add_missing_columns()
         
         self._connected = True
         print("[OK] Database connected")
     
+    def _add_missing_columns(self):
+        """create_all() does not change existing tables, so add newer columns here."""
+        columns = {c["name"] for c in inspect(self.engine).get_columns("predictions")}
+        if "severity" not in columns:
+            with self.engine.begin() as connection:
+                connection.execute(text("ALTER TABLE predictions ADD COLUMN severity VARCHAR(20)"))
+
+    def save_file(self, key: str, content: bytes) -> None:
+        with self.SessionLocal() as session:
+            session.merge(StoredFile(key=key, content=content))
+            session.commit()
+
+    def get_file(self, key: str) -> Optional[bytes]:
+        with self.SessionLocal() as session:
+            stored = session.get(StoredFile, key)
+            return bytes(stored.content) if stored else None
+
     async def disconnect(self):
         """Close database connection"""
         if self.engine:
@@ -167,7 +194,10 @@ class Database:
         model_version: str,
         plot_id: str = None,
         user_id: str = None,
-        image_url: str = None
+        image_url: str = None,
+        is_reliable: bool = None,
+        warning: str = None,
+        severity: str = None
     ) -> None:
         """Save prediction to database"""
         session = self.SessionLocal()
@@ -178,7 +208,9 @@ class Database:
                 confidence=confidence,
                 confidence_calibrated=confidence_calibrated,
                 model_version=model_version,
-                is_reliable=confidence_calibrated >= 0.6,
+                is_reliable=is_reliable,
+                warning=warning,
+                severity=severity,
                 plot_id=plot_id,
                 user_id=user_id,
                 image_url=image_url
@@ -196,11 +228,12 @@ class Database:
         finally:
             session.close()
     
-    async def get_recent_scans(self, limit: int = 50) -> List[Dict]:
-        """Get recent predictions for analytics"""
+    async def get_recent_scans(self, user_id: str, limit: int = 50) -> List[Dict]:
+        """Get one user's recent scans"""
         session = self.SessionLocal()
         try:
             preds = session.query(Prediction)\
+                .filter(Prediction.user_id == user_id)\
                 .order_by(Prediction.timestamp.desc())\
                 .limit(limit)\
                 .all()
@@ -211,7 +244,8 @@ class Database:
                     "disease": p.disease,
                     "confidence": p.confidence,
                     "is_reliable": p.is_reliable,
-                    "timestamp": p.timestamp.isoformat(),
+                    "timestamp": p.timestamp.isoformat() + "Z",
+                    "severity": p.severity,
                     "image_url": p.image_url
                 }
                 for p in preds
@@ -268,7 +302,7 @@ class Database:
         """Get a user by their email address"""
         session = self.SessionLocal()
         try:
-            user = session.query(User).filter(User.email == email).first()
+            user = session.query(User).filter(func.lower(User.email) == email.strip().lower()).first()
             if not user:
                 return None
             return {
@@ -398,7 +432,8 @@ class Database:
                     "scan_id": p.scan_id,
                     "disease": p.disease,
                     "confidence": p.confidence,
-                    "timestamp": p.timestamp,
+                    "timestamp": p.timestamp.isoformat() + "Z",
+                    "severity": p.severity,
                     "is_reliable": p.is_reliable,
                     "image_url": p.image_url
                 }
@@ -545,6 +580,10 @@ class Database:
             return result
         finally:
             session.close()
+
+    async def owns_scan(self, scan_id: str, user_id: str) -> bool:
+        with self.SessionLocal() as session:
+            return session.query(Prediction).filter_by(scan_id=scan_id, user_id=user_id).first() is not None
 
     async def create_community_post(self, user_id: str, title: str, content: str, scan_id: str = None) -> int:
         session = self.SessionLocal()
